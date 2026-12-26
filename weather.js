@@ -4,6 +4,7 @@
   // 1. DOM ELEMENT SELECTORS
   const searchForm = document.querySelector(".search-container");
   const searchInput = document.getElementById("citySearch");
+  const unitsBtn = document.querySelector(".units-btn");
   const cityName = document.querySelector(".location-info h2");
   const currentDate = document.querySelector(".location-info p");
   const currentTemp = document.querySelector(".temperature");
@@ -15,10 +16,11 @@
   const hourlyWrapper = document.querySelector(".hourly-cards-slider");
   const daySelector = document.getElementById("daySelector");
 
-  // Shared application memory backpack
   let globalWeatherData = null;
+  let currentUnit = "metric";
+  let activeCity = "Berlin";
+  let clockInterval = null;
 
-  // 2. MAP WEATHER CODES TO VISUAL IMAGES
   function getWeatherIcon(code) {
     if (code === 0) return "./assets/images/icon-sunny.webp";
     if (code >= 1 && code <= 3)
@@ -32,86 +34,152 @@
     return "./assets/images/icon-overcast.webp";
   }
 
+  function getWeatherDescription(code) {
+    if (code === 0) return "Sunny";
+    if (code >= 1 && code <= 3) return "Partly cloudy";
+    if (code >= 45 && code <= 48) return "Foggy";
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82))
+      return "Rainy";
+    if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86))
+      return "Snowy";
+    if (code >= 95) return "Thunderstorm";
+    return "Overcast";
+  }
+
   function formatDayName(dateString) {
-    // Appending T00:00:00 prevents local timezone shifts from pushing the day back by 1
     const date = new Date(`${dateString}T00:00:00`);
     return date.toLocaleDateString("en-US", { weekday: "short" });
   }
 
   function formatHourString(timeString) {
-    // Slice the hour directly from "YYYY-MM-DDTHH:MM" so it uses the city's local time
     let hours = Number(timeString.slice(11, 13));
     const ampm = hours >= 12 ? "PM" : "AM";
     hours = hours % 12 || 12;
     return `${hours} ${ampm}`;
   }
 
-  // 3. MASTER FETCH LOCATION REVOLVER
   async function getLiveWeather(city) {
     try {
-      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
-      const geoRes = await fetch(geoUrl);
-      const geoData = await geoRes.json();
+      const geoUrl = [
+        "https://",
+        "geocoding-api.",
+        "open-meteo.com",
+        "/v1/search?name=",
+        encodeURIComponent(city),
+        "&count=1&language=en&format=json",
+      ].join("");
 
+      const geoRes = await fetch(geoUrl);
+      if (!geoRes.ok) {
+        throw new Error(`Geocoding service error (${geoRes.status})`);
+      }
+
+      const geoData = await geoRes.json();
       if (!geoData.results || geoData.results.length === 0) {
         alert("Location name not found! Please check your spelling.");
         return;
       }
 
+      activeCity = city;
       const firstResult = geoData.results[0];
-      // 1️⃣ Added admin1 (State/Region) here:
       const { latitude, longitude, name, admin1, country } = firstResult;
 
-      // Added weather_code to current=
-      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&hourly=temperature_2m,weather_code&timezone=auto`;
-      const weatherRes = await fetch(weatherUrl);
-      const weatherData = await weatherRes.json();
+      const unitParams =
+        currentUnit === "imperial"
+          ? "&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch"
+          : "";
 
-      // Save data bundle safely into global cache backpack memory
+      const weatherUrl = [
+        "https://",
+        "api.",
+        "open-meteo.com",
+        "/v1/forecast?latitude=",
+        latitude,
+        "&longitude=",
+        longitude,
+        "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&hourly=temperature_2m,weather_code&timezone=auto",
+        unitParams,
+      ].join("");
+
+      const weatherRes = await fetch(weatherUrl);
+      if (!weatherRes.ok) {
+        throw new Error(`Weather service error (${weatherRes.status})`);
+      }
+
+      const weatherData = await weatherRes.json();
+      if (!weatherData.current || !weatherData.daily || !weatherData.hourly) {
+        throw new Error("Incomplete weather data received from API.");
+      }
+
       globalWeatherData = weatherData;
 
-      // 2️⃣ Join City, State, and Country cleanly without blanks or duplicates:
       const locationParts = [name, admin1, country].filter(
         (part, index, arr) => part && arr.indexOf(part) === index,
       );
       if (cityName) cityName.textContent = locationParts.join(", ");
 
-      if (currentTemp)
+      if (currentTemp) {
         currentTemp.textContent = `${Math.round(weatherData.current.temperature_2m)}°`;
+      }
       if (currentIcon) {
         currentIcon.src = getWeatherIcon(weatherData.current.weather_code);
-      }
-      if (currentDate) {
-        currentDate.textContent = new Date(
-          weatherData.current.time,
-        ).toLocaleDateString("en-US", {
-          weekday: "long",
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        });
+        currentIcon.alt = getWeatherDescription(
+          weatherData.current.weather_code,
+        );
       }
 
-      // Update Core Details Grid Matrix Items
+      // Update Local Date & Time using the searched city's timestamp
+      // Live ticking local Date, Minutes & Seconds for the searched city
+      if (currentDate) {
+        if (clockInterval) clearInterval(clockInterval);
+
+        const cityTimeZone = weatherData.timezone || "UTC";
+
+        const updateLiveClock = () => {
+          const now = new Date();
+          const formattedDate = now.toLocaleDateString("en-US", {
+            timeZone: cityTimeZone,
+            weekday: "long",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+          const formattedTime = now.toLocaleTimeString("en-US", {
+            timeZone: cityTimeZone,
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true,
+          });
+          currentDate.textContent = `${formattedDate} • ${formattedTime}`;
+        };
+
+        updateLiveClock(); // Show immediately without 1-second delay
+        clockInterval = setInterval(updateLiveClock, 1000);
+      }
+
       if (detailValues && detailValues.length >= 4) {
         const cur = weatherData.current;
+        const windUnit = currentUnit === "imperial" ? "mph" : "km/h";
+        const precipUnit = currentUnit === "imperial" ? "in" : "mm";
+
         detailValues[0].textContent = `${Math.round(cur.apparent_temperature)}°`;
         detailValues[1].textContent = `${Math.round(cur.relative_humidity_2m)}%`;
-        detailValues[2].textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
-        detailValues[3].textContent = `${cur.precipitation} mm`;
+        detailValues[2].textContent = `${Math.round(cur.wind_speed_10m)} ${windUnit}`;
+        detailValues[3].textContent = `${cur.precipitation} ${precipUnit}`;
       }
 
-      // DYNAMIC REBUILD: 7-Day Extended Forecast Outlook Grid Lists
       if (dailyGrid) {
         dailyGrid.innerHTML = "";
         const dailyData = weatherData.daily;
         let dailyHTML = "";
 
         dailyData.time.forEach((dateString, index) => {
+          const code = dailyData.weather_code[index];
           dailyHTML += `
             <div class="day-card">
               <span>${formatDayName(dateString)}</span>
-              <img src="${getWeatherIcon(dailyData.weather_code[index])}" alt="">
+              <img src="${getWeatherIcon(code)}" alt="${getWeatherDescription(code)}">
               <div class="temp-range">
                 <span>${Math.round(dailyData.temperature_2m_min[index])}°</span>
                 <span>${Math.round(dailyData.temperature_2m_max[index])}°</span>
@@ -122,15 +190,14 @@
         dailyGrid.insertAdjacentHTML("beforeend", dailyHTML);
       }
 
-      // DYNAMIC REBUILD: Hourly Forecast Timelines
       if (daySelector) daySelector.value = "0";
       updateHourlyUI(0);
     } catch (err) {
       console.error("API Fetch Error:", err);
+      alert("Unable to load weather data right now. Please try again later.");
     }
   }
 
-  // 4. DYNAMIC TIMELINE GENERATION LOGIC ENGINE
   function updateHourlyUI(dayOffset) {
     if (!hourlyWrapper || !globalWeatherData) return;
 
@@ -145,10 +212,11 @@
     let hourlyHTML = "";
     for (let i = startIdx; i < startIdx + 8; i++) {
       if (!hourlyData.time[i]) break;
+      const code = hourlyData.weather_code[i];
 
       hourlyHTML += `
         <div class="hourly-card">
-          <img src="${getWeatherIcon(hourlyData.weather_code[i])}" alt="">
+          <img src="${getWeatherIcon(code)}" alt="${getWeatherDescription(code)}">
           <span>${formatHourString(hourlyData.time[i])}</span>
           <span>${Math.round(hourlyData.temperature_2m[i])}°</span>
         </div>
@@ -157,7 +225,6 @@
     hourlyWrapper.insertAdjacentHTML("beforeend", hourlyHTML);
   }
 
-  // 5. GLOBAL APPLICATION CONTROL ACTION LISTENERS
   if (searchForm && searchInput) {
     searchForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -169,6 +236,18 @@
     });
   }
 
+  if (unitsBtn) {
+    unitsBtn.addEventListener("click", () => {
+      currentUnit = currentUnit === "metric" ? "imperial" : "metric";
+      const label = unitsBtn.querySelector("span");
+      if (label) {
+        label.textContent =
+          currentUnit === "metric" ? "Units (°C)" : "Units (°F)";
+      }
+      getLiveWeather(activeCity);
+    });
+  }
+
   if (daySelector) {
     daySelector.addEventListener("change", (event) => {
       const selectedDayOffset = parseInt(event.target.value, 10);
@@ -176,6 +255,5 @@
     });
   }
 
-  // Initial automatic background boot default request call
-  getLiveWeather("Berlin");
+  getLiveWeather(activeCity);
 })();

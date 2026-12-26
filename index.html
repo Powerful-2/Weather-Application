@@ -12,10 +12,9 @@
       href="./assets/images/favicon-32x32.png"
     />
 
-    <link rel="stylesheet" href="weather.css">
-    <link rel="stylesheet" href="tablets.css" media="(min-width: 768px)">
-    <link rel="stylesheet" href="desktop.css" media="(min-width: 1024px)">
-
+    <link rel="stylesheet" href="weather.css" />
+    <link rel="stylesheet" href="tablets.css" media="(min-width: 768px)" />
+    <link rel="stylesheet" href="desktop.css" media="(min-width: 1024px)" />
 
     <!-- Primary SEO Metadata -->
     <meta
@@ -96,19 +95,12 @@
         <div class="logo">
           <img
             src="./assets/images/logo.svg"
-            alt="Weather Now Logo"
-            aria-hidden="true"
+            alt="Weather Now"
           />
-
-          <!-- <span>Weather Now</span> -->
-
-          <!-- <div class="group-1">
-          <div class="vector-shape"></div> 
-        </div> -->
         </div>
-        <button class="units-btn" aria-label="Change metrics settings system">
+        <button type="button" class="units-btn">
           <span>Units</span>
-          <img src="./assets/images/icon-units.svg" class="units-icon" alt="" />
+          <img src="./assets/images/icon-units.svg" class="units-icon" alt="" aria-hidden="true" />
           <svg
             xmlns="http://w3.org"
             width="14"
@@ -119,6 +111,7 @@
             stroke-width="2.5"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
@@ -128,11 +121,7 @@
       <main id="main-content">
         <h1>How's the sky looking today?</h1>
 
-        <form
-          class="search-container"
-          role="search"
-          onsubmit="event.preventDefault()"
-        >
+        <form class="search-container" role="search">
           <div class="input-field-wrapper">
             <img
               src="./assets/images/icon-search.svg"
@@ -144,20 +133,21 @@
               type="text"
               id="citySearch"
               name="city"
+              aria-label="Search for a place"
               placeholder="Search for a place..."
             />
           </div>
           <button type="submit">Search</button>
         </form>
 
-        <section class="weather-info-card">
+        <section class="weather-info-card" aria-live="polite">
           <div class="location-info">
-            <h2>Berlin, Germany</h2>
-            <p>Tuesday, Aug 5, 2025</p>
+            <h2>Loading...</h2>
+            <p></p>
           </div>
           <div class="temperature-container">
-            <img src="./assets/images/icon-sunny.webp" alt="" />
-            <span class="temperature">20°</span>
+            <img src="./assets/images/icon-sunny.webp" alt="Sunny" />
+            <span class="temperature">--°</span>
           </div>
         </section>
 
@@ -165,88 +155,26 @@
         <section class="weather-details">
           <div class="detail-card">
             <span class="detail-label">Feels Like</span>
-            <span class="detail-value">18°</span>
+            <span class="detail-value">--°</span>
           </div>
           <div class="detail-card">
             <span class="detail-label">Humidity</span>
-            <span class="detail-value">46%</span>
+            <span class="detail-value">--%</span>
           </div>
           <div class="detail-card">
             <span class="detail-label">Wind</span>
-            <span class="detail-value">14 km/h</span>
+            <span class="detail-value">-- km/h</span>
           </div>
           <div class="detail-card">
             <span class="detail-label">Precipitation</span>
-            <span class="detail-value">0 mm</span>
+            <span class="detail-value">-- mm</span>
           </div>
         </section>
 
         <!-- Daily Forecast -->
         <section class="daily-forecast">
           <h2>Daily forecast</h2>
-          <div class="daily-grid">
-            <div class="day-card">
-              <span>Tue</span>
-              <img src="./assets/images/icon-rain.webp" alt="Rain" />
-              <div class="temp-range">
-                <span>20°</span>
-                <!-- Max Temp (Order 0) -->
-                <span>14°</span>
-                <!-- Min Temp (Order 1) -->
-              </div>
-            </div>
-            <div class="day-card">
-              <span>Wed</span>
-              <img src="./assets/images/icon-drizzle.webp" alt="Drizzle" />
-              <div class="temp-range">
-                <span>21°</span>
-                <span>15°</span>
-              </div>
-            </div>
-            <div class="day-card">
-              <span>Thu</span>
-              <img src="./assets/images/icon-sunny.webp" alt="Sunny" />
-              <div class="temp-range">
-                <span>24°</span>
-                <span>14°</span>
-              </div>
-            </div>
-            <div class="day-card">
-              <span>Fri</span>
-              <img
-                src="./assets/images/icon-partly-cloudy.webp"
-                alt="Partly Cloudy"
-              />
-              <div class="temp-range">
-                <span>25°</span>
-                <span>13°</span>
-              </div>
-            </div>
-            <div class="day-card">
-              <span>Sat</span>
-              <img src="./assets/images/icon-storm.webp" alt="Thunderstorms" />
-              <div class="temp-range">
-                <span>21°</span>
-                <span>15°</span>
-              </div>
-            </div>
-            <div class="day-card">
-              <span>Sun</span>
-              <img src="./assets/images/icon-snow.webp" alt="Snow" />
-              <div class="temp-range">
-                <span>25°</span>
-                <span>16°</span>
-              </div>
-            </div>
-            <div class="day-card">
-              <span>Mon</span>
-              <img src="./assets/images/icon-fog.webp" alt="Fog" />
-              <div class="temp-range">
-                <span>24°</span>
-                <span>15°</span>
-              </div>
-            </div>
-          </div>
+          <div class="daily-grid"></div>
         </section>
 
         <!-- Hourly Forecast -->
@@ -268,18 +196,14 @@
           <div class="hourly-cards-slider"></div>
         </section>
       </main>
+
       <footer class="attribution">
         Challenge by
-        <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a
-        >. Coded by <a href="#">Prince Chinonso</a>.
+        <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>.
+        Coded by <a href="#">Prince Chinonso</a>.
       </footer>
     </div>
 
-    <!-- <footer class="attribution">
-    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>. 
-    Coded by <a href="#">Prince Chinonso</a>.
-  </footer> -->
+    <script src="weather.js" defer></script>
   </body>
-
-  <script src="weather.js" defer></script>
 </html>

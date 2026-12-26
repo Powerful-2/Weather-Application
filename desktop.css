@@ -1,47 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
-
-:root {
-    --color-neutral-900: hsl(243, 96%, 9%);
-    --color-neutral-800: hsl(243, 27%, 20%);
-    --color-neutral-700: hsl(243, 23%, 24%);
-    --color-neutral-600: hsl(243, 23%, 30%);
-    --color-neutral-300: hsl(240, 6%, 70%);
-    --color-neutral-200: hsl(250, 6%, 84%);
-    --color-neutral-0: hsl(0, 0%, 100%);
-    --color-orange-500: hsl(28, 100%, 52%);
-    --color-blue-500: hsl(233, 67%, 56%);
-    --color-blue-700: hsl(248, 70%, 36%);
-    --font-body: 'DM Sans', sans-serif;
-    --font-heading: 'Bricolage Grotesque', sans-serif;
-    --fs-base: 18px;
-
-    --radius-lg: 16px;
-    --radius-md: 8px;
-    --transition-fast: 0.2s ease;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-/* body {
-    background: #02012C;
-    min-height: 100vh;
-    margin: 0;
-} */
-
-.body {
-    margin: 0;
-    padding: 0;
-    background-color: #02012C;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    min-height: 100vh;
-}
-
 /* ==========================================================================
    DESKTOP STYLES (Applies to laptops & desktops 1024px and wider)
    ========================================================================== */
@@ -49,27 +5,29 @@
   body.remall_body {
     margin: 0;
     padding: 0;
-    background-color: #02012C;
+    background-color: var(--color-neutral-900);
     display: flex;
     justify-content: center;
     align-items: flex-start;
     min-height: 100vh;
+    overflow-x: hidden;
   }
 
-  /* 1. Override tablets.css narrow container width */
+  /* 1. Fluid container with safe padding on 1024px–1366px laptops */
   .container {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 48px 5% 80px;
+    padding: 32px clamp(24px, 5vw, 112px) 64px;
     gap: 48px;
     position: relative;
     width: 100%;
     max-width: 1440px;
     min-height: 100vh;
     margin: 0 auto;
-    background: #02012C;
+    background: var(--color-neutral-900);
     box-sizing: border-box;
+    overflow-x: hidden;
   }
 
   /* 2. Full-width Header (Logo left, Units button right) */
@@ -85,10 +43,10 @@
     box-sizing: border-box;
   }
 
-  /* 3. Main Content Two-Column Grid */
+  /* 3. Main Content Two-Column Grid (minmax prevents left-column blowout) */
   #main-content {
     display: grid;
-    grid-template-columns: 1fr 384px;
+    grid-template-columns: minmax(0, 1fr) 360px;
     column-gap: 32px;
     row-gap: 32px;
     width: 100%;
@@ -102,7 +60,7 @@
     width: 100%;
     max-width: none;
     text-align: center;
-    font-size: 52px;
+    font-size: clamp(2.25rem, 3.5vw, 3.25rem);
     line-height: 1.2;
     margin: 0 auto;
   }
@@ -123,6 +81,7 @@
   .search-container .input-field-wrapper {
     flex: 1;
     width: auto;
+    min-width: 0;
     max-width: none;
   }
 
@@ -132,48 +91,71 @@
     flex-shrink: 0;
   }
 
-  /* 6. LEFT COLUMN: Hero Weather Card */
+   /* Fix inner content clipping inside .weather-info-card on 1024px–1280px laptops */
   .weather-info-card {
-    grid-column: 1;
-    width: 100%;
-    max-width: none;
-    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 40px 24px;
+    overflow: hidden;
   }
 
-  /* 7. LEFT COLUMN: 4 Metric Cards (Equal 4-Column Row) */
-  .weather-details {
-    grid-column: 1;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 24px;
-    width: 100%;
+  .weather-info-card .location-info {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
     max-width: none;
   }
 
-  .weather-details .detail-card {
-    width: 100%;
-    max-width: none;
-    box-sizing: border-box;
+  .weather-info-card .location-info h2 {
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    word-break: break-word;
   }
+
+  .weather-info-card .temperature-container {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .weather-info-card .temperature-container img {
+    width: clamp(56px, 6vw, 96px);
+    height: auto;
+  }
+
+  .weather-info-card .temperature {
+    font-size: clamp(3rem, 5vw, 6rem);
+    line-height: 1;
+  }
+
 
   /* 8. LEFT COLUMN: 7-Day Daily Forecast (Equal 7-Column Row) */
   .daily-forecast {
     grid-column: 1;
     width: 100%;
-    max-width: none;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .daily-grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 12px;
     width: 100%;
-    max-width: none;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .daily-grid .day-card {
     width: 100%;
-    max-width: none;
+    min-width: 0;
+    max-width: 100%;
+    padding: 16px 8px;
     box-sizing: border-box;
   }
 
@@ -181,27 +163,30 @@
   .hourly-forecast {
     grid-column: 2;
     grid-row: 3 / span 3;
+    align-self: stretch;
     width: 100%;
-    max-width: none;
+    min-width: 0;
+    max-width: 100%;
     height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: 16px;
     box-sizing: border-box;
   }
 
   .hourly-header {
     width: 100%;
-    max-width: none;
+    max-width: 100%;
   }
 
   .hourly-cards-slider {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    justify-content: space-between;
+    gap: 12px;
     width: 100%;
-    max-width: none;
+    max-width: 100%;
   }
 
   .hourly-card {
@@ -218,3 +203,22 @@
     margin-left: auto;
   }
 }
+
+  /* Force left-column sections to stay strictly inside column 1 (overrides tablets.css 720px) */
+  #main-content .weather-info-card,
+  #main-content .weather-details,
+  #main-content .daily-forecast {
+    grid-column: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Make the 4 detail cards wrap to 2x2 on narrower 1024px–1180px laptops, and 4-across on 1200px+ */
+  #main-content .weather-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 16px;
+  }
+

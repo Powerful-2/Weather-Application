@@ -796,3 +796,14 @@ body {
     display: none !important;
   }
 }
+
+.weather-details .detail-card {
+    height: auto;
+    min-height: 118px;
+}
+
+.weather-details .detail-value {
+    font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+    white-space: nowrap;
+}
+
