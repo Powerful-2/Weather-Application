@@ -1,277 +1,129 @@
-# Mobile Weather Dashboard
+Responsive Weather Forecast Dashboard
 
-## Responsive mobile weather application built using professional Figma design specifications and powered by real-time climate data from the Open-Meteo API.
+A responsive, API-driven weather application built to the Frontend Mentor Weather App challenge specifications and powered by live meteorological data from the Open-Meteo API.
 
-Features Built (Mobile View)
+Table of Contents
 
-- Live Search Bar: Translates text city inputs into exact map coordinates instantly.
-- Dynamic 7-Day Outlook Grid: Automatically updates upcoming weekdays and weather metrics.
-- 6-Hour Interactive Timeline: Updates layout rows based on your current local hour line.
-- Smart Icon Selection: Automatically matches server weather condition codes to matching image folder assets.
-- Cache Memory Management: Downloads a weekly data bundle all at once so switching dropdown filters updates the screen instantly without reloading.
+• Overview
+	• Live Features Implemented
+	• Screenshot
+	• Links
+• How to Run Locally
+• How the App Uses the Open-Meteo APIs
+• Problems Encountered & Practical Solutions
+• What I Learned
+• Continued Development
+• Author
 
----
+Overview
 
-## Challenges Overcome
-
-1. Static Data Placeholders(Boilerplate Nodes): Cleared out hardcoded Frontend Mentor starter rows (`20, 20, 20, 18, 18, 18`) and forced the browser to rebuild layout rows dynamically.
-2. Duplicate Variable Crashes: Sandboxed the engine script inside a private IIFE function loop to stop live reloading tools from crashing the `searchForm` declaration.
-3. Missing NodeList Grids: Fixed an index bug (`detailValues`) by assigning values to ordered array boxes `[0]` through `[3]` individually instead of breaking the entire array text node list.
-
----
-
-## Tech Stack Used
-
-- HTML5: Structured semantic landmarks and flexible container elements.
-- CSS3: Flexbox layouts, dynamic grid equations, custom dropdown styles, and theme color profiles.
-- JavaScript (ES6+): Asynchronous Fetch API loops, JSON data mapping, and localized event handling.
-
----
-
-## How to Run the Project Locally
-
-1. Clone this repository to your machine.
-2. Open the project folder using VS Code.
-3. Right-click on your `weather.html` file and click `Open with Live Server`.
-4. Type any major city (like Surulere, Lagos, or London) into the search bar and press Enter.
-
-## How the App Uses the Open-Meteo APIs
-
-Instead of trying to find weather data directly from a plain text city name (which computers cannot do), this application splits the workflow into two intelligent server pipelines:
-
-### 1. Open-Meteo Geocoding API
-
-- What it does: It acts as a digital map translator [INDEX].
-- How the app uses it: The moment you type a city name (like "Surulere") and hit search, this API takes that text string and translates it into an exact geographical coordinate pair—Latitude and Longitude. It also returns the formatted name and country to clean up the headline display.
-- The Live Endpoint Path:
-  ```text
-  https://open-meteo.com
-  ```
-
-### 2. Open-Meteo Forecast API
-
-- What it does: It acts as the core meteorological database engine.
-- How the app uses it: The script immediately feeds the newly calculated Latitude and Longitude coordinates straight into this second API. The forecast server reads those coordinates and returns a massive synchronized payload bundle containing current telemetry, a 7-day daily outlook, and a 168-hour timeline array.
-- The Live Endpoint Path:
-  ```text
-  https://open-meteo.com
-  ```
-
----
-
-## Problems Encountered & Practical Solutions
-
-### 1. The Broken NodeList Text Glitch
-
-- The Problem: Incorrect DOM indexing: The weather detail elements were selected as a NodeList, but all four API values were initially assigned to detailValues[0], causing each value to overwrite the previous one.
-- The Practical Solution: We targeted each grid box index number explicitly using array bracket notation (`, `, `, `) [INDEX].
-- Code Example:
-  _javascript _//
-  // ❌ BROKEN APPROACH
-  detailValues.textContent = `${Math.round(cur.apparent_temperature)}°`;
-
-  // FIXED SOLUTION
-  detailValues[0].textContent = `${Math.round(cur.apparent_temperature)}°`; // Card 1: Feels Like
-  detailValues[1].textContent = `${Math.round(cur.relative_humidity_2m)}%`; // Card 2: Humidity
-  detailValues[2].textContent = `${Math.round(cur.wind_speed_10m)} km/h`; // Card 3: Wind Speed
-  detailValues[3].textContent = `${cur.precipitation} mm`; // Card 4: Precipitation
-  ```
-
-### 2. Live Reload Variable Redeclaration Crash
-
-- The Problem: VS Code Live Server extension tool updates forced the browser to re-read the script file twice, causing a fatal crash: `Uncaught SyntaxError: Identifier 'searchForm' has already been declared`.
-- The Practical Solution: We wrapped all logic inside an IIFE Immediately Invoked Function Expression to sandbox variables away from global browser conflict zones and added a `defer` loading attribute to the HTML script tag.
-- //Code Example//:
-  ```javascript
-  // FIXED SOLUTION: Sandbox Scope Isolation
-  (function () {
-    "use strict";
-    const searchForm = document.querySelector(".search-container");
-    // All logic sits safely in here and can never collide!
-  })();
-  ```
-
-### 3. Missing Dropdown Synchronous Memory Scope
-
-- The Problem: Clicking the dropdown hours after a search failed to change the hourly row data because the initial API function's internal variable tracker (`weatherData`) vanished from memory after finishing.
-- The Practical Solution: We built a global runtime pointer variable (`let globalWeatherData = null;`) that acts as an in-memory cache backpack [INDEX, INDEX].
-- Code Example:
-
-  ```javascript
-  // ✅ FIXED SOLUTION: Persistent Memory Loop
-  let globalWeatherData = null; // Shared memory vault
-
-  async function getLiveWeather(city) {
-    const weatherData = await weatherRes.json();
-    globalWeatherData = weatherData; // Save to backpack for later use
-  }
-
-  daySelector.addEventListener("change", (event) => {
-    // Reaches into the backpack instantly without needing an internet call
-    const hourlyData = globalWeatherData.hourly;
-  });
-  ```
-
-### 4. Broken API Request URLs (ERR_NAME_NOT_RESOLVED)
-
-- The Problem: Highlighting the API link text literal paths directly from VS Code text elements broke during testing because it was missing sub-directories (`/v1/search`), parameters, and the dollar sign prefix symbol (`$`) on the template parameters.
-- The Practical Solution: Cleaned up the template backtick paths, normalized casing anomalies (`encodeURIComponent`), and structured endpoints correctly [INDEX].
-- Code Example:
-  //Javascript//
-  // ❌ BROKEN APPROACH
-  const geoUrl = `https://open-meteo.com{encodeuricomponent(city)}...`;
-
-  // ✅ FIXED SOLUTION
-  const geoUrl = `https://open-meteo.com{encodeURIComponent(city)}&count=1&language=en&format=json`;
-
----
-
-# Responsive Tablet View Weather Dashboard Application
-
-- A dynamic, API-driven weather forecasting application built with semantically clean HTML5, modern CSS3 layout systems, and JavaScript. 
 
 Live Features Implemented
-- Dynamic Geocoding Sub-Engine: Automatically translates city name string inputs into geographical coordinate arrays (Latitude/Longitude).
-- Live Telemetry Pipeline: Queries current weather conditions, daily arrays, and hourly streams concurrently from the live Open-Meteo API.
-- Adaptive Parent Layouts: Upgraded from a locked mobile viewport frame into an elastic Tablet Viewport Grid (min-width: 760px) using a centered "768px" structural container shell.
-- Advanced Flexbox Row Layouts:
-  - Fluid Search Bar: A synchronized `720px` row containing a custom `590px` input area and an action button, built with zero-padding overrides to prevent component overflow.
-  - Weather Info Card: Combines text strings and condition icons into a single row styled with a dual-tone linear gradient background and `20px` curved corners.
-  - Metrics Subsystem Row: Transforms 4 separate weather detail panels into an equal horizontal layout track utilizing `flex-grow: 1` and `width: auto` to prevent metric text wrapping.
-  - Hourly Timeline Grid: Rewritten from mobile list blocks into custom horizontal row slots (`width: 672px; height: 60px;`) with time labels expanding to push temperature numbers to the far-right edge natively.
 
-## Tech Stack Utilized
+• Global City Search (City, State, Country): Translates city queries into exact geographical coordinates and displays the full location context without duplicate region names.
+• Live Ticking City Clock (Intl.DateTimeFormat): Displays the searched city's exact local date, hours, minutes, and ticking seconds synced to its IANA timezone (weatherData.timezone).
+• Metric & Imperial Unit Conversion: Toggles dynamically between Metric (°C, km/h, mm) and Imperial (°F, mph, in) with synchr\[ Live Weather App Demo\](https://weather-application-bay-theta.vercel.app/)onized API query parameters.
+• Dynamic Current Weather & Icon Mapping: Updates current temperature, "Feels Like", humidity, wind speed, precipitation, and WMO weather icons (including clear, cloudy, fog, rain showers, snow, and thunderstorms).
+• 7-Day Extended Forecast Grid: Displays daily condition icons alongside minimum and maximum temperatures for the upcoming week.
+• Interactive Multi-Day Hourly Forecast: Caches the full 168-hour payload in memory (globalWeatherData) so switching days in the dropdown updates the hourly timeline immediately without extra network requests.
+• Multi-Breakpoint Responsive Design: Adapts cleanly across mobile, tablet (768px+), and desktop (1024px+) layouts using modular stylesheets (weather.css, tablets.css, desktop.css).
+• Accessibility & Error Handling: Includes aria-live="polite" status updates, descriptive weather icon alt text, keyboard :focus-visible indicators, and HTTP response.ok validation.
 
-- Structure: Semantic HTML5
-- Styling: Custom CSS3 (Flexbox, Media Queries, Custom CSS Variables, Pixels-only architecture)
-- Engine Logic: Asynchronous JavaScript (IIFE scopes, Fetch API, DOM manipulation loops)
-- Data Source: Open-Meteo Free Telemetry API
-
-## Next Phases (Future Backlog)
-
-- Phase 3 Desktop Expansion: Implement a full desktop layout track system using larger responsive workspace grid systems.
-- Metric System Unit Conversion: Add toggle listener mechanics to swap dashboard calculations between Celsius and Fahrenheit.
-- Framework Migration: Rebuild this entire workflow layout framework into a component-based application using `React`.
-
----
-Challenge by Frontend Mentor(https://frontendmentor.io). 
-Coded with pixel by Prince Chinonso.
+Screenshot
 
 
-# Frontend Mentor - Weather app
+Links
 
-![Design preview for the Weather app coding challenge](./preview.jpg)
+• Solution URL: https://github.com/Powerful-2/Weather-Application
+• Live Site URL: (https://weather-application-bay-theta.vercel.app/)
 
-## Welcome! 👋
+How to Run Locally
 
-Thanks for checking out this coding challenge.
+1. Clone this repository to your machine:bash
+git clone https://github.com
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects.
+2. Open the project folder in VS Code.
+3. Right-click on index.html and select Open with Live Server.
+4. Search for any city (such as Lagos, Surulere, London, or Tokyo) and toggle units using the Units button in the top-right header.
 
-**To do this challenge, you need a good understanding of HTML, CSS, and JavaScript.**
+How the App Uses the Open-Meteo APIs
 
-## The challenge
+Because weather forecast endpoints require geographic coordinates rather than plain-text city names, the application runs a two-stage asynchronous pipeline:
+1. Open-Meteo Geocoding API (/v1/search):
+	• Takes the user's search query (encodeURIComponent(city)) and resolves it to latitude, longitude, name, admin1 (state/region), and country.
+	• Validates response.ok and alerts the user if a location cannot be found.
+2. Open-Meteo Forecast API (/v1/forecast):
+	• Feeds the resolved latitude and longitude along with timezone=auto and active unit parameters (fahrenheit, mph, inch when Imperial is selected).
+	• Returns current telemetry, a 7-day daily summary, and a 168-hour timeline array in one payload.
 
-Build a weather app using the [Open-Meteo API](https://open-meteo.com/) and get it looking as close to the design as possible.
+Problems Encountered & Practical Solutions
 
-You can use any tools you like to help you complete the challenge. So if you've got something you'd like to practice, feel free to give it a go.
 
-Your users should be able to:
+1. Competing Hourly Containers & Static Placeholder Cards
 
-- Search for weather information by entering a location in the search bar
-- View current weather conditions including temperature, weather icon, and location details
-- See additional weather metrics like "feels like" temperature, humidity percentage, wind speed, and precipitation amounts
-- Browse a 7-day weather forecast with daily high/low temperatures and weather icons
-- View an hourly forecast showing temperature changes throughout the day
-- Switch between different days of the week using the day selector in the hourly forecast section
-- Toggle between Imperial and Metric measurement units via the units dropdown
-- View the optimal layout for the interface depending on their device's screen size
-- See hover and focus states for all interactive elements on the page
+• The Problem: The HTML originally contained eight hardcoded sample .hourly-card elements inside .hourly-cards-slider, while JavaScript was rendering live data into a separate .hourly-list-wrapper container that was hidden at tablet widths. As a result, changing the day selector had no visible effect on tablets and laptops.
+• The Practical Solution: Removed the static placeholder cards and duplicate .hourly-list-wrapper markup, establishing .hourly-cards-slider as the single visible container across all breakpoints.
 
-## Getting started
+2. Multi-Timezone Clock & Hourly Offset Mismatches
 
-### What's included
+• The Problem: Using new Date().getHours() relied on the visitor's local system clock rather than the searched city's timezone, causing users in Lagos searching for cities like London or Tokyo to see the wrong starting hour and date.
+• The Practical Solution: Sliced the starting hour directly from the API's local timestamp (globalWeatherData.current.time.slice(11, 13)) and powered a live ticking clock using Intl.DateTimeFormat with weatherData.timezone.
+• Code Example:javascript
+const updateLiveClock = () => {
+  const now = new Date();
+  const formattedDate = now.toLocaleDateString('en-US', {
+    timeZone: cityTimeZone,
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+  const formattedTime = now.toLocaleTimeString('en-US', {
+    timeZone: cityTimeZone,
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+  currentDate.textContent = `${formattedDate} • ${formattedTime}`;
+};
+Use code with caution.
 
-Your task is to build out the project to the designs inside the `/design` folder. You will find both a mobile and a desktop version of the design.
+3. Desktop Grid Blowout & Text Wrapping Overlaps
 
-**In your download:**
+• The Problem: Fixed widths inherited from tablets.css (720px cards and fixed 34px heading heights) caused multi-line city names like "Jerusalem, Israel" to overlap the date on tablets and pushed the left grid column underneath the hourly sidebar on 1024px–1280px laptop screens.
+• The Practical Solution: Replaced fixed heights with height: auto, applied minmax(0, 1fr) and min-width: 0 on desktop grid tracks, and used fluid clamp() font sizing so cards adapt smoothly from 1024px laptops up to 1440px+ monitors.
 
-- Mobile and desktop designs (JPG format)
-- All required assets in the `/assets` folder
-- Variable and static font files (or link to Google Fonts)
-- `style-guide.md` with colors, fonts, and other design specs
+4. Broken NodeList Indexing & Duplicate Stylesheet Imports
 
-**Want more accurate builds?** The designs are in JPG static format, which means you'll need to use your best judgment for styles such as `font-size`, `padding`, and `margin`. If you'd like the Figma design file to help build a more accurate solution faster, you can [subscribe as a PRO member](https://www.frontendmentor.io/pro).
+• The Problem: Assigning values directly to a NodeList overwrote elements instead of populating all four detail cards, while loading tablets.css and desktop.css via both @import in weather.css and <link> tags in index.html caused duplicate cascade overrides.
+• The Practical Solution: Indexed detailValues[0] through detailValues[3] explicitly and removed the redundant @import rules from weather.css so media-qualified <link> tags own each breakpoint cleanly.
+• Code Example:javascript
+detailValues[0].textContent = `${Math.round(cur.apparent_temperature)}°`;
+detailValues[1].textContent = `${Math.round(cur.relative_humidity_2m)}%`;
+detailValues[2].textContent = `${Math.round(cur.wind_speed_10m)} ${windUnit}`;
+detailValues[3].textContent = `${cur.precipitation} ${precipUnit}`;
+Use code with caution.
 
-### API setup
+5. Scope Isolation & Client-Side Payload Caching
 
-This project uses the [Open-Meteo API](https://open-meteo.com/) to fetch weather data.
+• The Problem: Live-reloading tools triggered duplicate global variable declarations, and local function variables disappeared after fetching, preventing the day dropdown from re-rendering hourly forecasts without another network call.
+• The Practical Solution: Wrapped the script in an Immediately Invoked Function Expression (IIFE) and cached the fetched payload in globalWeatherData so day-offset changes render instantaneously.
 
-**Good news:** Open-Meteo is completely free and doesn't require an API key! You can start making requests right away.
+What I Learned
 
-- **API Documentation:** [https://open-meteo.com/en/docs](https://open-meteo.com/en/docs)
-- **No rate limits** for reasonable personal use
-- Example endpoint: `https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current_weather=true`
+• Single Source of Truth: Keeping one active DOM target and centralized state (currentUnit, activeCity, globalWeatherData) makes interactive features like unit conversion and day filtering far easier to maintain.
+• Defensive CSS Grid Sizing: CSS Grid 1fr tracks will not shrink below their widest child unless constrained with minmax(0, 1fr) and min-width: 0.
+• Timezone-Aware UI: Never assume the browser's Date object matches the timezone of external API data; always anchor date/time formatting to the location's IANA timezone.
+• Built-In Accessibility: Meaningful alt text, aria-live regions, proper form labels, and visible :focus-visible outlines are essential parts of completing a UI component.
 
-Check their documentation for all available weather parameters and location search capabilities.
+Continued Development
 
-## Using AI coding assistants
+• Auto-Location on Initial Load: Integrate navigator.geolocation.getCurrentPosition() so the dashboard opens with the visitor's local weather automatically (with Berlin as a fallback).
+• Persistent Unit Preferences: Save the user's selected unit system (Metric or Imperial) in localStorage.
+• Local City Headlines: Add an optional news feed displaying current happenings in the searched city.
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+Author
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage—offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
-
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner—guiding you toward solutions rather than just giving you the answers.
-
-**Note:** These files are designed to help you _learn_, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
-
-## Building your project
-
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
-
-1. Initialize your project as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/).
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
-
-### Want some support on the challenge?
-
-[Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
-
-## Deploying your project
-
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
-
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
-
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://www.frontendmentor.io/guides/hosting-your-solution).
-
-## Submitting your solution
-
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://www.frontendmentor.io/guides/how-to-submit-solutions) for tips on how to do this.
-
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
-
-**We strongly recommend overwriting this `README.md` with a custom one.** We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code. The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings.
-
-## Sharing your solution
-
-There are multiple places you can share your solution:
-
-1. Submit it on the platform and share your solution page in the **#finished-projects** channel of our [community](https://www.frontendmentor.io/community)
-2. Share on [X (formerly Twitter)](https://x.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in your post. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on [LinkedIn](https://www.linkedin.com/company/frontend-mentor/).
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
-
-## Got feedback for us?
-
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
-
-**This challenge is completely free. Please share it with anyone who will find it useful for practice.**
-
-**Have fun building!** 🚀
+• Name: Prince Chinonso
+• Frontend Mentor: @PrinceChinonso
