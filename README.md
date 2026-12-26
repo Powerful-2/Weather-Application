@@ -17,7 +17,6 @@ Table of Contents
 
 Overview
 
-
 Live Features Implemented
 
 • Global City Search (City, State, Country): Translates city queries into exact geographical coordinates and displays the full location context without duplicate region names.
@@ -30,7 +29,6 @@ Live Features Implemented
 • Accessibility & Error Handling: Includes aria-live="polite" status updates, descriptive weather icon alt text, keyboard :focus-visible indicators, and HTTP response.ok validation.
 
 Screenshot
-
 
 Links
 
@@ -57,7 +55,6 @@ Because weather forecast endpoints require geographic coordinates rather than pl
 	• Returns current telemetry, a 7-day daily summary, and a 168-hour timeline array in one payload.
 
 Problems Encountered & Practical Solutions
-
 
 1. Competing Hourly Containers & Static Placeholder Cards
 
