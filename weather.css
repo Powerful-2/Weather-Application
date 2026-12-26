@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+/* @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap'); */
 @import url('tablets.css');
 @import url('desktop.css');
 
@@ -378,7 +378,7 @@ h1{
     flex-direction: column;
     align-items: center;
     padding: 0px;
-    gap: 12px;
+    gap: 8px;
     flex: none;
     order: -1;
     flex-grow: 0;
@@ -393,7 +393,8 @@ h1{
     font-style: normal;
     font-weight: 700;
     font-size: 28px;
-    line-height: 120%;
+    line-height: 1.2;
+    margin: 0;
     text-align: center;
     color: #FFFFFF;
     width: 100%;
@@ -414,6 +415,7 @@ h1{
     color: #FFFFFF;
     opacity: 0.8;
     width: 100%;
+    margin: 0;
     max-width: 179px;
     height: auto;
     flex: none;
