@@ -204,6 +204,20 @@
   }
 }
 
+  .city-news {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 16px;
+  }
+
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+
   /* Force left-column sections to stay strictly inside column 1 (overrides tablets.css 720px) */
   #main-content .weather-info-card,
   #main-content .weather-details,

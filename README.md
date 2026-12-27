@@ -35,6 +35,7 @@ Screenshot
 Links
 
 • Solution URL: https://github.com/Powerful-2/Weather-Application
+
 • Live Site URL: (https://weather-application-bay-theta.vercel.app/)
 
 How to Run Locally

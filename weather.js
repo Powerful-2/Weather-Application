@@ -128,8 +128,6 @@
         );
       }
 
-      // Update Local Date & Time using the searched city's timestamp
-      // Live ticking local Date, Minutes & Seconds for the searched city
       if (currentDate) {
         if (clockInterval) clearInterval(clockInterval);
 
@@ -154,7 +152,7 @@
           currentDate.textContent = `${formattedDate} • ${formattedTime}`;
         };
 
-        updateLiveClock(); // Show immediately without 1-second delay
+        updateLiveClock();
         clockInterval = setInterval(updateLiveClock, 1000);
       }
 
@@ -192,9 +190,66 @@
 
       if (daySelector) daySelector.value = "0";
       updateHourlyUI(0);
+
+      // Fetch live city news headlines for the searched location
+      fetchCityNews(name, country);
     } catch (err) {
       console.error("API Fetch Error:", err);
       alert("Unable to load weather data right now. Please try again later.");
+    }
+  }
+
+  function formatTimeAgo(isoString) {
+    const diffSeconds = Math.floor(
+      (Date.now() - new Date(isoString).getTime()) / 1000,
+    );
+    if (diffSeconds < 3600)
+      return `${Math.max(1, Math.floor(diffSeconds / 60))} mins ago`;
+    if (diffSeconds < 86400)
+      return `${Math.floor(diffSeconds / 3600)} hours ago`;
+    return `${Math.floor(diffSeconds / 86400)} days ago`;
+  }
+
+  async function fetchCityNews(city, country) {
+    const newsCityLabel = document.getElementById("newsCityName");
+    const newsGrid = document.getElementById("newsGrid");
+    if (!newsGrid) return;
+
+    if (newsCityLabel) newsCityLabel.textContent = city;
+    newsGrid.innerHTML = `<p class="news-status">Loading latest news for ${city}...</p>`;
+
+    try {
+      const params = new URLSearchParams({ city, country: country || "" });
+      const res = await fetch(`/api/news?${params.toString()}`);
+      if (!res.ok) throw new Error(`News endpoint error: ${res.status}`);
+
+      const data = await res.json();
+      if (!data.articles || data.articles.length === 0) {
+        newsGrid.innerHTML = `<p class="news-status">No recent headlines available for ${city}.</p>`;
+        return;
+      }
+
+      newsGrid.innerHTML = data.articles
+        .map(
+          (article) => `
+          <article class="news-card">
+            ${
+              article.image
+                ? `<img src="${article.image}" alt="${article.title}" loading="lazy" />`
+                : ""
+            }
+            <div class="news-card-body">
+              <h3>${article.title}</h3>
+              <p class="news-meta">${article.source.name} · ${formatTimeAgo(article.publishedAt)}</p>
+              <a href="${article.url}" target="_blank" rel="noopener noreferrer">Read full article →</a>
+            </div>
+          </article>
+        `,
+        )
+        .join("");
+    } catch (err) {
+      console.error("City news error:", err);
+      newsGrid.innerHTML = `<p class="news-status">Unable to load local news right now.</p>`;
     }
   }
 
