@@ -23,7 +23,7 @@
 
   function getWeatherIcon(code) {
     if (code === 0) return "./assets/images/icon-sunny.webp";
-    if (code >= 1 && code <= 3)
+    if (code === 1 || code === 2)
       return "./assets/images/icon-partly-cloudy.webp";
     if (code >= 45 && code <= 48) return "./assets/images/icon-fog.webp";
     if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82))
@@ -36,7 +36,7 @@
 
   function getWeatherDescription(code) {
     if (code === 0) return "Sunny";
-    if (code >= 1 && code <= 3) return "Partly cloudy";
+    if (code === 1 || code === 2) return "Partly cloudy";
     if (code >= 45 && code <= 48) return "Foggy";
     if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82))
       return "Rainy";
@@ -110,6 +110,15 @@
       if (!weatherData.current || !weatherData.daily || !weatherData.hourly) {
         throw new Error("Incomplete weather data received from API.");
       }
+
+      console.log("Current weather:", weatherData.current);
+      clearInterval(window.weatherTimer);
+      window.weatherTimer = setInterval(
+        () => getLiveWeather(activeCity),
+        600000,
+      );
+
+      globalWeatherData = weatherData;
 
       globalWeatherData = weatherData;
 
@@ -233,11 +242,12 @@
         .map(
           (article) => `
           <article class="news-card">
-            ${
-              article.image
-                ? `<img src="${article.image}" alt="${article.title}" loading="lazy" />`
-                : ""
-            }
+                          ${
+                            article.image
+                              ? `<img src="${article.image}" alt="${article.title}" loading="lazy" onload="if(this.naturalWidth < 50) this.outerHTML='<div class=\\'news-img-fallback\\'></div>'" onerror="this.outerHTML='<div class=\\'news-img-fallback\\'></div>'" />`
+                              : `<div class="news-img-fallback"></div>`
+                          }
+
             <div class="news-card-body">
               <h3>${article.title}</h3>
               <p class="news-meta">${article.source.name} · ${formatTimeAgo(article.publishedAt)}</p>
@@ -310,5 +320,43 @@
     });
   }
 
-  getLiveWeather(activeCity);
+  // Auto-detect visitor's location on load, falling back to Berlin if denied
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const revUrl = [
+            "https://",
+            "api.bigdatacloud.net",
+            "/data/reverse-geocode-client?latitude=",
+            coords.latitude,
+            "&longitude=",
+            coords.longitude,
+            "&localityLanguage=en",
+          ].join("");
+
+          const res = await fetch(revUrl);
+          const data = res.ok ? await res.json() : {};
+          console.log("Detected location:", data);
+
+          const detectedCity =
+            data.city ||
+            data.principalSubdivision ||
+            data.locality ||
+            activeCity;
+          getLiveWeather(detectedCity);
+        } catch (err) {
+          console.warn("Reverse geocoding failed:", err);
+          getLiveWeather(activeCity);
+        }
+      },
+      (geoErr) => {
+        console.warn("Geolocation blocked or unavailable:", geoErr.message);
+        getLiveWeather(activeCity);
+      },
+      { enableHighAccuracy: false, timeout: 10000 },
+    );
+  } else {
+    getLiveWeather(activeCity);
+  }
 })();
