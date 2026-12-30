@@ -5,14 +5,23 @@ A responsive, API-driven weather application built to the Frontend Mentor Weathe
 Table of Contents
 
 • Overview
+
 • Live Features Implemented
+
 • Screenshot
+
 • Links
+
 • How to Run Locally
+
 • How the App Uses the Open-Meteo APIs
+
 • Problems Encountered & Practical Solutions
+
 • What I Learned
+
 • Continued Development
+
 • Author
 
 Overview
@@ -176,13 +185,12 @@ Short Answer: I used a Vercel Node.js serverless function (/api/news.js) as a se
 
 Continued Development
 
-• Auto-Location on Initial Load: Integrate navigator.geolocation.getCurrentPosition() so the dashboard opens with the visitor's local weather automatically (with Berlin as a fallback).
+•## Continued Development
 
-• Persistent Unit Preferences: Save the user's selected unit system (Metric or Imperial) in localStorage.
-
-• Local City Headlines: Add an optional news feed displaying current happenings in the searched city.
+- Persistent Unit Preferences: Save the user's selected unit system (Metric or Imperial) in `localStorage` so it stays remembered on page reload.
+- Favorite & Recently Searched Cities: Allow users to bookmark frequently checked locations for one-click switching.
+- Air Quality Index (AQI) & Severe Weather Alerts: Integrate real-time air quality metrics and extreme weather warnings alongside the daily forecast.
 
 Author
-
 • Name: Prince Chinonso
 • Frontend Mentor: @PrinceChinonso
