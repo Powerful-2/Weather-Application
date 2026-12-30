@@ -17,7 +17,7 @@
   const daySelector = document.getElementById("daySelector");
 
   let globalWeatherData = null;
-  let currentUnit = "metric";
+  let currentUnit = localStorage.getItem("weatherUnit") || "metric";
   let activeCity = "Berlin";
   let clockInterval = null;
 
@@ -302,8 +302,17 @@
   }
 
   if (unitsBtn) {
+    // Sync initial button label with saved preference on page load
+    const initialLabel = unitsBtn.querySelector("span");
+    if (initialLabel) {
+      initialLabel.textContent =
+        currentUnit === "metric" ? "Units (°C)" : "Units (°F)";
+    }
+
     unitsBtn.addEventListener("click", () => {
       currentUnit = currentUnit === "metric" ? "imperial" : "metric";
+      localStorage.setItem("weatherUnit", currentUnit);
+
       const label = unitsBtn.querySelector("span");
       if (label) {
         label.textContent =
