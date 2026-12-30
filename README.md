@@ -5,9 +5,9 @@ A responsive, API-driven weather application built to the Frontend Mentor Weathe
 Table of Contents
 
 • Overview
-	• Live Features Implemented
-	• Screenshot
-	• Links
+• Live Features Implemented
+• Screenshot
+• Links
 • How to Run Locally
 • How the App Uses the Open-Meteo APIs
 • Problems Encountered & Practical Solutions
@@ -20,18 +20,28 @@ Overview
 Live Features Implemented
 
 • Global City Search (City, State, Country): Translates city queries into exact geographical coordinates and displays the full location context without duplicate region names.
+
 • Live Ticking City Clock (Intl.DateTimeFormat): Displays the searched city's exact local date, hours, minutes, and ticking seconds synced to its IANA timezone (weatherData.timezone).
+
 • Metric & Imperial Unit Conversion: Toggles dynamically between Metric (°C, km/h, mm) and Imperial (°F, mph, in) with synchr\[ Live Weather App Demo\](https://weather-application-bay-theta.vercel.app/)onized API query parameters.
+
 • Dynamic Current Weather & Icon Mapping: Updates current temperature, "Feels Like", humidity, wind speed, precipitation, and WMO weather icons (including clear, cloudy, fog, rain showers, snow, and thunderstorms).
+
 • 7-Day Extended Forecast Grid: Displays daily condition icons alongside minimum and maximum temperatures for the upcoming week.
+
 • Live Ticking City Clock: Updates date, hours, minutes, and seconds every second using each city's IANA timezone.
+
 • Serverless City News Feed: Queries a Vercel Node.js backend (/api/news) combining GNews photo stories with a Google News RSS fallback for fresh local headlines.
+
 • Interactive Multi-Day Hourly Forecast: Caches the full 168-hour payload in memory (globalWeatherData) so switching days in the dropdown updates the hourly timeline immediately without extra network requests.
+
 • Multi-Breakpoint Responsive Design: Adapts cleanly across mobile, tablet (768px+), and desktop (1024px+) layouts using modular stylesheets (weather.css, tablets.css, desktop.css).
+
 • Accessibility & Error Handling: Includes aria-live="polite" status updates, descriptive weather icon alt text, keyboard :focus-visible indicators, and HTTP response.ok validation.
+
 • Responsive & Accessible UI: Adapts cleanly across mobile, tablet, and desktop screens with ARIA live regions, descriptive icon alt text, and broken-image protection.
 
-Screenshot
+Screenshot: [Weather & News Dashboard Preview](./assets/images/desktop.png)
 
 Links
 
@@ -42,7 +52,7 @@ Links
 How to Run Locally
 
 1. Clone this repository to your machine:bash
-git clone https://github.com
+   git clone https://github.com
 
 2. Open the project folder in VS Code.
 3. Right-click on index.html and select Open with Live Server.
@@ -51,13 +61,14 @@ git clone https://github.com
 How the App Uses the Open-Meteo APIs
 
 Because weather forecast endpoints require geographic coordinates rather than plain-text city names, the application runs a two-stage asynchronous pipeline:
+
 1. Open-Meteo Geocoding API (/v1/search):
-	• Takes the user's search query (encodeURIComponent(city)) and resolves it to latitude, longitude, name, admin1 (state/region), and country.
-	• Validates response.ok and alerts the user if a location cannot be found.
+   • Takes the user's search query (encodeURIComponent(city)) and resolves it to latitude, longitude, name, admin1 (state/region), and country.
+   • Validates response.ok and alerts the user if a location cannot be found.
 2. Open-Meteo Forecast API (/v1/forecast):
-	• Feeds the resolved latitude and longitude along with timezone=auto and active unit parameters (fahrenheit, mph, inch when Imperial is selected).
-	• Returns current telemetry, a 7-day daily summary, and a 168-hour timeline array in one payload.
-3. Vercel Serverless News Pipeline (/api/news.js): Protects GNEWS_API_KEY on the server, fetches         country-matched GNews articles with images, removes duplicate titles, and fills remaining slots from Google News RSS for recent local stories.
+   • Feeds the resolved latitude and longitude along with timezone=auto and active unit parameters (fahrenheit, mph, inch when Imperial is selected).
+   • Returns current telemetry, a 7-day daily summary, and a 168-hour timeline array in one payload.
+3. Vercel Serverless News Pipeline (/api/news.js): Protects GNEWS_API_KEY on the server, fetches country-matched GNews articles with images, removes duplicate titles, and fills remaining slots from Google News RSS for recent local stories.
 
 Explaining my Multi-Timezone Live Clock & Hourly Forecast:
 • Instead of relying on the user's local system clock, I anchored both the hourly forecast offset and a setInterval Intl.DateTimeFormat clock to the IANA timezone returned by the weather API, clearing old intervals on every new search.
@@ -80,22 +91,22 @@ Problems Encountered & Practical Solutions
 • The Practical Solution: Sliced the starting hour directly from the API's local timestamp (globalWeatherData.current.time.slice(11, 13)) and powered a live ticking clock using Intl.DateTimeFormat with weatherData.timezone.
 • Code Example:javascript
 const updateLiveClock = () => {
-  const now = new Date();
-  const formattedDate = now.toLocaleDateString('en-US', {
-    timeZone: cityTimeZone,
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  });
-  const formattedTime = now.toLocaleTimeString('en-US', {
-    timeZone: cityTimeZone,
-    hour: 'numeric',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true
-  });
-  currentDate.textContent = `${formattedDate} • ${formattedTime}`;
+const now = new Date();
+const formattedDate = now.toLocaleDateString('en-US', {
+timeZone: cityTimeZone,
+weekday: 'long',
+month: 'short',
+day: 'numeric',
+year: 'numeric'
+});
+const formattedTime = now.toLocaleTimeString('en-US', {
+timeZone: cityTimeZone,
+hour: 'numeric',
+minute: '2-digit',
+second: '2-digit',
+hour12: true
+});
+currentDate.textContent = `${formattedDate} • ${formattedTime}`;
 };
 Use code with caution.
 
@@ -120,8 +131,8 @@ Use code with caution.
 • The Problem: Live-reloading tools triggered duplicate global variable declarations, and local function variables disappeared after fetching, preventing the day dropdown from re-rendering hourly forecasts without another network call.
 • The Practical Solution: Wrapped the script in an Immediately Invoked Function Expression (IIFE) and cached the fetched payload in globalWeatherData so day-offset changes render instantaneously.
 
-6. Protecting Secret API Keys: 
-• Moved GNews requests into a Vercel serverless function (/api/news.js) backed by .env.local and Vercel Environment Variables.
+6. Protecting Secret API Keys:
+   • Moved GNews requests into a Vercel serverless function (/api/news.js) backed by .env.local and Vercel Environment Variables.
 
 What I Learned
 
@@ -130,22 +141,23 @@ What I Learned
 • Timezone-Aware UI: Never assume the browser's Date object matches the timezone of external API data; always anchor date/time formatting to the location's IANA timezone.
 • Built-In Accessibility: Meaningful alt text, aria-live regions, proper form labels, and visible :focus-visible outlines are essential parts of completing a UI component.
 • Building full-stack features with Node.js serverless functions and environment variables on Vercel.
- How I achieved this: 
- Instead of letting the user's browser talk directly to the News API (which would expose your private API key), you built a small "middleman" script on Vercel's server to fetch the news safely.
+How I achieved this:
+Instead of letting the user's browser talk directly to the News API (which would expose your private API key), you built a small "middleman" script on Vercel's server to fetch the news safely.
 Here is an easy way to explain how it works to anyone—whether in an interview or to another developer:
+
 1. The Problem (Why Frontend Alone Wasn't Enough)
-• Normally, JavaScript in weather.js runs inside the visitor's browser.
-• If I put my GNEWS_API_KEY directly in weather.js, anyone could open Inspect from my DevTools and steal my secret key.
+   • Normally, JavaScript in weather.js runs inside the visitor's browser.
+   • If I put my GNEWS_API_KEY directly in weather.js, anyone could open Inspect from my DevTools and steal my secret key.
 
 2. How I Solved It (The 3-Step Flow)
 
-1. Created a Backend File (api/news.js): On Vercel, simply putting a Node.js file inside an api/ folder automatically turns it into a live backend URL (/api/news) without needing to build or maintain a whole separate Express server.
-2. Hid the Key in Environment Variables: You saved your secret key inside .env.local on your laptop and in Vercel's Project Settings (GNEWS_API_KEY). Your code reads it safely on the server using process.env.GNEWS_API_KEY, so the key never appears on GitHub or in the browser.
-3. Connected Frontend to Backend:
-	• When a user searches for Lagos, the browser asks your own safe endpoint: /api/news?city=Lagos&country=Nigeria.
-	• My Node.js function on Vercel attaches the hidden key, fetches the headlines from GNews (and falls back to Google News RSS if needed), cleans out duplicate titles, and hands the finished list back to the browser.
+3. Created a Backend File (api/news.js): On Vercel, simply putting a Node.js file inside an api/ folder automatically turns it into a live backend URL (/api/news) without needing to build or maintain a whole separate Express server.
+4. Hid the Key in Environment Variables: You saved your secret key inside .env.local on your laptop and in Vercel's Project Settings (GNEWS_API_KEY). Your code reads it safely on the server using process.env.GNEWS_API_KEY, so the key never appears on GitHub or in the browser.
+5. Connected Frontend to Backend:
+   • When a user searches for Lagos, the browser asks your own safe endpoint: /api/news?city=Lagos&country=Nigeria.
+   • My Node.js function on Vercel attaches the hidden key, fetches the headlines from GNews (and falls back to Google News RSS if needed), cleans out duplicate titles, and hands the finished list back to the browser.
 
-  Short Answer: I used a Vercel Node.js serverless function (/api/news.js) as a secure backend proxy with environment variables so my frontend could fetch and combine live city news from GNews and Google News RSS without exposing my private API key
+Short Answer: I used a Vercel Node.js serverless function (/api/news.js) as a secure backend proxy with environment variables so my frontend could fetch and combine live city news from GNews and Google News RSS without exposing my private API key
 
 Continued Development
 
