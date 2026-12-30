@@ -1,6 +1,4 @@
-/* ==========================================================================
-   DESKTOP STYLES (Applies to laptops & desktops 1024px and wider)
-   ========================================================================== */
+/* DESKTOP STYLES (It applies to laptops & desktops 1024px and wider) */
 @media screen and (min-width: 1024px) {
   body.remall_body {
     margin: 0;
@@ -134,7 +132,7 @@
   }
 
 
-  /* 8. LEFT COLUMN: 7-Day Daily Forecast (Equal 7-Column Row) */
+  /* LEFT COLUMN: 7-Day Daily Forecast (Equal 7-Column Row) */
   .daily-forecast {
     grid-column: 1;
     width: 100%;
